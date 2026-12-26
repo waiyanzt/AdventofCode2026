@@ -1,13 +1,15 @@
-use std::fs;
+use std::error::Error;
 
-fn main() {
-    let contents: String = fs::read_to_string("input.txt").unwrap();
-    let mut v: Vec<i32> = contents
-        .lines()
-        .filter(|line| !line.trim().is_empty())
-        .map(|line| line.trim().parse::<i32>().unwrap())
-        .collect();
+fn main() -> Result<(), Box<dyn Error>> {
+    let contents = common::read_input(env!("CARGO_MANIFEST_DIR"), "input.txt")?;
+    let nums: Vec<i32> = common::parse_lines(&contents)?;
 
+    let solution = solve(nums);
+    println!("{solution}");
+    Ok(())
+}
+
+fn solve(mut v: Vec<i32>) -> i64 {
     v.sort_unstable();
     let mut top3 = [(usize::MAX, 0i32); 3];
     for chunk in v.chunk_by(|a, b| a == b) {
@@ -19,6 +21,5 @@ fn main() {
         }
     }
 
-    let solution: i64 = top3.iter().map(|t| t.1 as i64).product();
-    println!("{}", solution);
+    top3.iter().map(|t| t.1 as i64).product()
 }
